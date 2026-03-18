@@ -49,7 +49,6 @@ func (s *SellInMay) Setup(eng *engine.Engine) {
 
 	eng.Schedule(tc)
 	eng.SetBenchmark(eng.Asset("VFINX"))
-	eng.RiskFreeAsset(eng.Asset("DGS3MO"))
 }
 
 func (s *SellInMay) Describe() engine.StrategyDescription {
