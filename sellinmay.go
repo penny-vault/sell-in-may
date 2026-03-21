@@ -24,7 +24,6 @@ import (
 	"github.com/penny-vault/pvbt/asset"
 	"github.com/penny-vault/pvbt/engine"
 	"github.com/penny-vault/pvbt/portfolio"
-	"github.com/penny-vault/pvbt/tradecron"
 )
 
 //go:embed README.md
@@ -41,15 +40,7 @@ func (s *SellInMay) Name() string {
 	return "Sell in May"
 }
 
-func (s *SellInMay) Setup(eng *engine.Engine) {
-	tc, err := tradecron.New("@monthend", tradecron.MarketHours{Open: 930, Close: 1600})
-	if err != nil {
-		panic(err)
-	}
-
-	eng.Schedule(tc)
-	eng.SetBenchmark(eng.Asset("VFINX"))
-}
+func (s *SellInMay) Setup(_ *engine.Engine) {}
 
 func (s *SellInMay) Describe() engine.StrategyDescription {
 	return engine.StrategyDescription{
@@ -58,14 +49,14 @@ func (s *SellInMay) Describe() engine.StrategyDescription {
 		Source:      "https://doi.org/10.1257/000282802762024683",
 		Version:     "1.0.0",
 		VersionDate: time.Date(2026, 3, 15, 0, 0, 0, 0, time.UTC),
+		Schedule:    "@monthend",
+		Benchmark:   "VFINX",
 	}
 }
 
-func (s *SellInMay) Compute(_ context.Context, eng *engine.Engine, strategyPortfolio portfolio.Portfolio) error {
+func (s *SellInMay) Compute(ctx context.Context, eng *engine.Engine, strategyPortfolio portfolio.Portfolio, batch *portfolio.Batch) error {
 	currentDate := eng.CurrentDate()
 	month := currentDate.Month()
-	ts := currentDate.Unix()
-
 	equityAsset := eng.Asset(s.EquityTicker)
 	bondAsset := eng.Asset(s.BondTicker)
 
@@ -94,7 +85,7 @@ func (s *SellInMay) Compute(_ context.Context, eng *engine.Engine, strategyPortf
 		return nil
 	}
 
-	strategyPortfolio.Annotate(ts, "justification", justification)
+	batch.Annotate("justification", justification)
 
 	allocation := portfolio.Allocation{
 		Date:          currentDate,
@@ -102,7 +93,7 @@ func (s *SellInMay) Compute(_ context.Context, eng *engine.Engine, strategyPortf
 		Justification: justification,
 	}
 
-	if err := strategyPortfolio.RebalanceTo(context.Background(), allocation); err != nil {
+	if err := batch.RebalanceTo(ctx, allocation); err != nil {
 		return fmt.Errorf("rebalance failed: %w", err)
 	}
 
