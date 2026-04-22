@@ -4,8 +4,6 @@ go 1.25.6
 
 require github.com/penny-vault/pvbt v0.7.6
 
-replace github.com/penny-vault/pvbt => ../../pvbt
-
 require (
 	github.com/NimbleMarkets/ntcharts v0.4.0 // indirect
 	github.com/alecthomas/chroma/v2 v2.20.0 // indirect
