@@ -47,8 +47,8 @@ func (s *SellInMay) Describe() engine.StrategyDescription {
 		ShortCode:   "sim",
 		Description: description,
 		Source:      "https://doi.org/10.1257/000282802762024683",
-		Version:     "1.0.1",
-		VersionDate: time.Date(2026, 7, 14, 0, 0, 0, 0, time.UTC),
+		Version:     "1.0.2",
+		VersionDate: time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC),
 		Schedule:    "@monthend",
 		Benchmark:   "SPY",
 	}
